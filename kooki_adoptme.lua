@@ -47,6 +47,7 @@ local KOCHI = {
 	Spots = {},
 	Logs = {},
 	master = false, -- semua loop berhenti sampai ini dinyalakan
+	allowRemoteFunctions = false, -- RemoteFunction diblok di loop (bisa freeze)
 }
 
 ------------------------------------------------------------------
@@ -272,6 +273,10 @@ local MIN_GAP = 0.25
 local function fire(key, nameList, ...)
 	local r = remote(key, nameList)
 	if not r then return false end
+	if r:IsA("RemoteFunction") and not KOCHI.allowRemoteFunctions then
+		-- InvokeServer memblokir thread sampai server balas; di loop ini bikin game freeze.
+		return false
+	end
 	if inFlight[key] then return false end
 	local now = os.clock()
 	if lastFire[key] and (now - lastFire[key]) < MIN_GAP then return false end
