@@ -47,7 +47,7 @@ local KOCHI = {
 	Spots = {},
 	Logs = {},
 	master = false, -- semua loop berhenti sampai ini dinyalakan
-	allowRemoteFunctions = true, -- RF dipanggil di coroutine + watchdog, bukan di thread UI
+	allowRemoteFunctions = false, -- RF Adopt Me butuh argumen persis; nyalakan setelah bound+arg benar
 }
 
 ------------------------------------------------------------------
@@ -286,14 +286,12 @@ local function fire(key, nameList, ...)
 	inFlight[key] = true
 	local ok = pcall(function()
 		if r:IsA("RemoteFunction") then
-			-- InvokeServer bisa menggantung kalau server diam; jangan sampai numpuk.
-			local done = false
-			local co = coroutine.create(function()
+			-- InvokeServer memblokir thread pemanggil. task.spawn = thread lain,
+			-- jadi UI dan loop lain tidak ikut beku.
+			task.spawn(function()
 				pcall(function() r:InvokeServer(table.unpack(args, 1, args.n)) end)
-				done = true
+				inFlight[key] = nil
 			end)
-			coroutine.resume(co)
-			-- watchdog: kalau InvokeServer tak pernah balik, lepas kunci setelah 5s
 			task.delay(5, function() inFlight[key] = nil end)
 		else
 			r:FireServer(table.unpack(args, 1, args.n))
@@ -709,6 +707,8 @@ local function startTask(name, interval, fn)
 	task.spawn(function()
 		while engine.tasks[name] do
 			if KOCHI.master then
+				KOCHI.ticks = KOCHI.ticks or {}
+				KOCHI.ticks[name] = (KOCHI.ticks[name] or 0) + 1
 				local ok, err = pcall(fn)
 				if not ok then log(name .. " error: " .. tostring(err)) end
 			end
@@ -1383,6 +1383,7 @@ function KOCHI.readState()
 		config = KOCHI.Config,
 		tasks = {},
 		master = KOCHI.master,
+		ticks = KOCHI.ticks or {},
 		fired = KOCHI.fireCount,
 	}
 	for name in pairs(engine.tasks) do table.insert(out.tasks, name) end
@@ -1437,6 +1438,27 @@ function KOCHI.installBridge()
 		return HttpService:JSONEncode({ bound = b, missing = m })
 	end
 	bind.Parent = api
+
+	local peek = Instance.new("BindableFunction")
+	peek.Name = "Peek"
+	peek.OnInvoke = function()
+		local n = 0
+		for name, on in pairs(engine.tasks) do n += 1 end
+		return HttpService:JSONEncode({ master = KOCHI.master, tasks = n,
+			ticks = KOCHI.ticks or {}, fired = KOCHI.fireCount })
+	end
+	peek.Parent = api
+
+	local fireFn = Instance.new("BindableFunction")
+	fireFn.Name = "Fire"
+	fireFn.OnInvoke = function(action, a, b)
+		local fn = ACTIONS[action]
+		if not fn then return "no_action" end
+		local ok, res = pcall(fn, a, b)
+		state.Value = KOCHI.readState()
+		return HttpService:JSONEncode({ ok = ok, res = res, fired = KOCHI.fireCount })
+	end
+	fireFn.Parent = api
 
 	local reload = Instance.new("BindableFunction")
 	reload.Name = "ReloadConfig"
