@@ -1278,6 +1278,82 @@ function KOCHI.unload()
 	notify("KOCHI", "Unloaded.", 3)
 end
 
+-- Bridge instance untuk sesi live: bisa dibaca/dipanggil dari luar tanpa
+-- berbagi tabel Lua antar-injeksi. Semua lewat instance di CoreGui.
+function KOCHI.readState()
+	local out = {
+		version = KOCHI.Version,
+		place = game.PlaceId,
+		player = LocalPlayer.Name,
+		remotes = #(KOCHI.Remotes or {}),
+		bound = KOCHI.boundReport or {},
+		missing = KOCHI.missReport or {},
+		config = KOCHI.Config,
+		tasks = {},
+	}
+	for name in pairs(engine.tasks) do table.insert(out.tasks, name) end
+	table.sort(out.tasks)
+	return HttpService:JSONEncode(out)
+end
+
+function KOCHI.installBridge()
+	local core = game:GetService("CoreGui")
+	local old = core:FindFirstChild("KOCHI_API")
+	if old then old:Destroy() end
+	local api = Instance.new("Folder")
+	api.Name = "KOCHI_API"
+
+	local state = Instance.new("StringValue")
+	state.Name = "State"
+	state.Parent = api
+
+	local report = Instance.new("StringValue")
+	report.Name = "Report"
+	report.Parent = api
+
+	local st = Instance.new("BindableFunction")
+	st.Name = "SelfTest"
+	st.OnInvoke = function()
+		local txt = KOCHI.selfTest()
+		report.Value = txt
+		state.Value = KOCHI.readState()
+		return txt
+	end
+	st.Parent = api
+
+	local setf = Instance.new("BindableFunction")
+	setf.Name = "SetFlag"
+	setf.OnInvoke = function(path, value)
+		set(path, value)
+		syncLoops()
+		state.Value = KOCHI.readState()
+		return HttpService:JSONEncode({ ok = true, path = path, value = get(path) })
+	end
+	setf.Parent = api
+
+	local bind = Instance.new("BindableFunction")
+	bind.Name = "AutoBind"
+	bind.OnInvoke = function()
+		local b, m = KOCHI.autoBind()
+		state.Value = KOCHI.readState()
+		return HttpService:JSONEncode({ bound = b, missing = m })
+	end
+	bind.Parent = api
+
+	local reload = Instance.new("BindableFunction")
+	reload.Name = "ReloadConfig"
+	reload.OnInvoke = function()
+		loadRemote(CONFIG_URL)
+		state.Value = KOCHI.readState()
+		return "reloaded"
+	end
+	reload.Parent = api
+
+	api.Parent = core
+	state.Value = KOCHI.readState()
+	return api
+end
+
 ------------------------------------------------------------------
 -- boot
 ------------------------------------------------------------------
@@ -1307,4 +1383,6 @@ if getgenv then
 end
 KOCHI.tasks = engine.tasks
 KOCHI.engine = engine
+pcall(KOCHI.autoBind)
+pcall(KOCHI.installBridge)
 notify("KOCHI", "Adopt Me Utility v" .. KOCHI.Version .. " loaded.", 4)
