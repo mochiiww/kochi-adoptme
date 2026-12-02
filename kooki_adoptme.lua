@@ -1393,6 +1393,28 @@ end
 -- boot
 ------------------------------------------------------------------
 
+-- Buang UI lama dulu: tanpa ini, load ulang numpuk GUI dan loop ganda.
+local function cleanupOld()
+	local holders = {}
+	pcall(function() table.insert(holders, game:GetService("CoreGui")) end)
+	pcall(function() table.insert(holders, LocalPlayer:FindFirstChild("PlayerGui")) end)
+	local killed = 0
+	for _, holder in ipairs(holders) do
+		if holder then
+			for _, ch in ipairs(holder:GetChildren()) do
+				if ch.Name == KOCHI.Name or ch.Name == "KOCHI_ADOPTME" or ch.Name == "KOCHI_API" then
+					pcall(function() ch:Destroy() end)
+					killed += 1
+				end
+			end
+		end
+	end
+	if killed > 0 then log("cleanup: " .. killed .. " UI lama dibuang") end
+	return killed
+end
+KOCHI.cleanupOld = cleanupOld
+cleanupOld()
+
 loadSpots()
 KOCHI.Window = buildUi()
 KOCHI.Library = Library
