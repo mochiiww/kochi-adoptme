@@ -585,7 +585,7 @@ function loadCatalog(){
 }
 
 function invSelectedSet(){
-  const v = getPath(CFG, INV_TARGET) || [];
+  const v = getPath(CFG, "config." + INV_TARGET) || [];
   const s = new Set();
   if (Array.isArray(v)) v.forEach(x => s.add(String(x)));
   return s;
@@ -594,11 +594,11 @@ function invToggle(id){
   for (const p of CATALOG.pets.concat(CATALOG.eggs)){
     if (p.id === id){ INV_KIND = INV_KIND; }
   }
-  let arr = getPath(CFG, INV_TARGET);
+  let arr = getPath(CFG, "config." + INV_TARGET);
   if (!Array.isArray(arr)) arr = [];
   const i = arr.indexOf(id);
   if (i >= 0) arr.splice(i,1); else arr.push(id);
-  setPath(CFG, INV_TARGET, arr);
+  setPath(CFG, "config." + INV_TARGET, arr);
   save();
 }
 
@@ -638,7 +638,7 @@ function invCard(item, selSet){
 function updateInvFoot(){
   const el = document.getElementById("invCount");
   if (!el) return;
-  const arr = getPath(CFG, INV_TARGET);
+  const arr = getPath(CFG, "config." + INV_TARGET);
   el.textContent = (Array.isArray(arr) ? arr.length : 0) + " item di " + INV_TARGET;
 }
 
@@ -683,7 +683,7 @@ function renderInventory(main){
   const foot = document.createElement("div"); foot.className = "inv-foot";
   const cnt = document.createElement("span"); cnt.id = "invCount";
   const clr = document.createElement("button"); clr.className = "btn"; clr.textContent = "Kosongkan list";
-  clr.onclick = () => { setPath(CFG, INV_TARGET, []); save(); paint(); };
+  clr.onclick = () => { setPath(CFG, "config." + INV_TARGET, []); save(); paint(); };
   foot.appendChild(cnt); foot.appendChild(clr);
   wrap.appendChild(foot);
 
