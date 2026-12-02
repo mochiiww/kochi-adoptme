@@ -982,6 +982,14 @@ function KOCHI.fit()
 	-- tempel ke atas (jangkauan jempol), bukan tengah layar
 	win.Main.AnchorPoint = Vector2.new(0.5, 0)
 	win.Main.Position = UDim2.new(0.5, 0, 0, inset + 10)
+	-- HUD kecil (FPS/ping) & overlay lain juga jangan ketiban topbar HP
+	for _, ch in ipairs(win.Gui:GetChildren()) do
+		if ch ~= win.Main and ch:IsA("GuiObject") and ch.AnchorPoint.Y == 0
+			and ch.Position.Y.Offset < 20 and ch.Position.Y.Scale == 0 then
+			ch.Position = UDim2.new(ch.Position.X.Scale, ch.Position.X.Offset, 0, inset + 8)
+		end
+	end
+
 	KOCHI.scale = s
 	KOCHI.insetY = inset
 	return s
@@ -1004,6 +1012,20 @@ function KOCHI.watchViewport()
 	-- floating window di HP bisa berubah tanpa ganti kamera
 	pcall(function()
 		addConn(UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(function() KOCHI.fit() end))
+	end)
+	-- jaring pengaman: cek viewport tiap 1s (freeform/multiwindow tak selalu fire event)
+	task.spawn(function()
+		local last = nil
+		while true do
+			local cam = workspace.CurrentCamera
+			local vp = cam and cam.ViewportSize
+			if vp then
+				local key = tostring(vp.X) .. "x" .. tostring(vp.Y)
+				if last and key ~= last then pcall(KOCHI.fit) end
+				last = key
+			end
+			task.wait(1)
+		end
 	end)
 end
 

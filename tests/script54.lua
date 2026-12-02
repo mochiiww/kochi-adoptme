@@ -982,6 +982,14 @@ function KOCHI.fit()
 	-- tempel ke atas (jangkauan jempol), bukan tengah layar
 	win.Main.AnchorPoint = Vector2.new(0.5, 0)
 	win.Main.Position = UDim2.new(0.5, 0, 0, inset + 10)
+	-- HUD kecil (FPS/ping) & overlay lain juga jangan ketiban topbar HP
+	for _, ch in ipairs(win.Gui:GetChildren()) do
+		if ch ~= win.Main and ch:IsA("GuiObject") and ch.AnchorPoint.Y == 0
+			and ch.Position.Y.Offset < 20 and ch.Position.Y.Scale == 0 then
+			ch.Position = UDim2.new(ch.Position.X.Scale, ch.Position.X.Offset, 0, inset + 8)
+		end
+	end
+
 	KOCHI.scale = s
 	KOCHI.insetY = inset
 	return s
@@ -1386,6 +1394,14 @@ local function buildUi()
 		end,
 	})
 	Tabs.Config:AddSection("LOCAL", true)
+	Tabs.Config:AddButton({
+		Name = "Rapikan UI (Fit Layar)",
+		Description = "Skala + posisi ulang kalau tombol atas kepotong di HP",
+		Callback = function()
+			local s = KOCHI.fit()
+			notify("UI", string.format("fit scale=%.2f inset=%s", s or 0, tostring(KOCHI.insetY)), 3)
+		end,
+	})
 	Tabs.Config:AddButton({ Name = "Simpan Config Lokal", Callback = saveLocal })
 	Tabs.Config:AddButton({ Name = "Muat Config Lokal", Callback = loadLocal })
 	Tabs.Config:AddButton({ Name = "Copy Config JSON", Callback = function()
@@ -1579,6 +1595,7 @@ loadSpots()
 KOCHI.Window = buildUi()
 pcall(KOCHI.fit)
 pcall(KOCHI.watchViewport)
+task.delay(0.5, function() pcall(KOCHI.fit) end) -- kalau lib ubah size setelah boot
 KOCHI.Library = Library
 
 local first = KOCHI.Window.Tabs and KOCHI.Window.Tabs[1]

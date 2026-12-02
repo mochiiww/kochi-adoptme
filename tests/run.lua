@@ -171,6 +171,27 @@ local okU, errU = pcall(function() K.unload() end)
 report("unload clean", okU, tostring(errU))
 
 ------------------------------------------------------------------
+
+------------------------------------------------------------------
+-- 11. responsive fit (layar HP)
+------------------------------------------------------------------
+local fitOk, fitErr = pcall(function()
+	env.workspace.CurrentCamera.ViewportSize = env.Vector2.new(390, 844)
+	local s1 = K.fit()
+	local us = K.Window.Main:FindFirstChild("KOCHI_UI_SCALE")
+	report("fit scale hp", us ~= nil and math.abs((us.Scale or 0) - 0.4405) < 0.02, tostring(us and us.Scale))
+	report("fit top inset", K.Window.Main.Position.Y.Offset == 68, tostring(K.Window.Main.Position.Y.Offset))
+	report("fit anchor", K.Window.Main.AnchorPoint.X == 0.5 and K.Window.Main.AnchorPoint.Y == 0, tostring(K.Window.Main.AnchorPoint.X) .. "," .. tostring(K.Window.Main.AnchorPoint.Y))
+	report("fit state", K.scale ~= nil and K.insetY == 58, tostring(K.scale) .. "/" .. tostring(K.insetY))
+	env.workspace.CurrentCamera.ViewportSize = env.Vector2.new(844, 390)
+	local s2 = K.fit()
+	report("fit landscape", s2 ~= nil and s2 > 0.50 and s2 < 0.60, tostring(s2))
+	env.workspace.CurrentCamera.ViewportSize = env.Vector2.new(1366, 768)
+	local s3 = K.fit()
+	report("fit desktop", s3 ~= nil and s3 == 1, tostring(s3))
+end)
+if not fitOk then report("fit runs", false, tostring(fitErr)) end
+
 print("\n===== KOCHI headless test =====")
 for _, r in ipairs(results) do print(r) end
 local errs = 0

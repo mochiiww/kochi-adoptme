@@ -400,7 +400,7 @@ function M.install(opts)
 	local cm = newInstance("Folder", { Name = "ClientModules", Parent = RS })
 
 	local workspaceSvc = newInstance("Workspace")
-	workspaceSvc.CurrentCamera = newInstance("Camera", { CFrame = CFrame.new() })
+	workspaceSvc.CurrentCamera = newInstance("Camera", { CFrame = CFrame.new(), ViewportSize = Vector2.new(390, 844) })
 	character.Parent = workspaceSvc
 
 	local Lighting = newInstance("Lighting", { Ambient = Color3.fromRGB(70, 70, 70), Brightness = 2, ClockTime = 14, FogEnd = 1000, GlobalShadows = true })
@@ -425,7 +425,11 @@ function M.install(opts)
 		ContentProvider = newInstance("ContentProvider"),
 		TextChatService = newInstance("TextChatService"),
 		LocalizationService = newInstance("LocalizationService"),
-		GuiService = newInstance("GuiService"),
+		GuiService = (function()
+			local g = newInstance("GuiService")
+			g.GetGuiInset = function() return Vector2.new(0, 58), Vector2.new(0, 0) end
+			return g
+		end)(),
 		SoundService = newInstance("SoundService"),
 		MarketplaceService = newInstance("MarketplaceService"),
 	}
