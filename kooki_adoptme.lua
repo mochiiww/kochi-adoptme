@@ -47,7 +47,7 @@ local KOCHI = {
 	Spots = {},
 	Logs = {},
 	master = false, -- semua loop berhenti sampai ini dinyalakan
-	allowRemoteFunctions = false, -- RemoteFunction diblok di loop (bisa freeze)
+	allowRemoteFunctions = true, -- RF dipanggil di coroutine + watchdog, bukan di thread UI
 }
 
 ------------------------------------------------------------------
@@ -274,9 +274,8 @@ local MIN_GAP = 0.25
 local function fire(key, nameList, ...)
 	local r = remote(key, nameList)
 	if not r then return false end
-	if r:IsA("RemoteFunction") and not KOCHI.allowRemoteFunctions then
-		-- InvokeServer memblokir thread sampai server balas; di loop ini bikin game freeze.
-		return false
+	if r:IsA("RemoteFunction") and KOCHI.allowRemoteFunctions == false then
+		return false -- opt-out: RemoteFunction memang bisa nge-blok
 	end
 	if inFlight[key] then return false end
 	local now = os.clock()
