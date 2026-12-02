@@ -266,6 +266,7 @@ local function remote(key, nameList)
 	return r
 end
 
+KOCHI.fireCount = {}
 local inFlight = {}
 local lastFire = {}
 local MIN_GAP = 0.25
@@ -281,6 +282,7 @@ local function fire(key, nameList, ...)
 	local now = os.clock()
 	if lastFire[key] and (now - lastFire[key]) < MIN_GAP then return false end
 	lastFire[key] = now
+	KOCHI.fireCount[key] = (KOCHI.fireCount[key] or 0) + 1
 	local args = table.pack(...)
 	inFlight[key] = true
 	local ok = pcall(function()
@@ -1381,6 +1383,7 @@ function KOCHI.readState()
 		missing = KOCHI.missReport or {},
 		config = KOCHI.Config,
 		tasks = {},
+		fired = KOCHI.fireCount,
 	}
 	for name in pairs(engine.tasks) do table.insert(out.tasks, name) end
 	table.sort(out.tasks)
