@@ -1382,6 +1382,7 @@ function KOCHI.readState()
 		missing = KOCHI.missReport or {},
 		config = KOCHI.Config,
 		tasks = {},
+		master = KOCHI.master,
 		fired = KOCHI.fireCount,
 	}
 	for name in pairs(engine.tasks) do table.insert(out.tasks, name) end
@@ -1417,7 +1418,11 @@ function KOCHI.installBridge()
 	local setf = Instance.new("BindableFunction")
 	setf.Name = "SetFlag"
 	setf.OnInvoke = function(path, value)
-		set(path, value)
+		if path == "Master" then
+			KOCHI.master = value == true
+		else
+			set(path, value)
+		end
 		syncLoops()
 		state.Value = KOCHI.readState()
 		return HttpService:JSONEncode({ ok = true, path = path, value = get(path) })
