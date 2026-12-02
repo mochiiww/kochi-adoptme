@@ -46,6 +46,7 @@ local KOCHI = {
 	Remotes = {},
 	Spots = {},
 	Logs = {},
+	master = false, -- semua loop berhenti sampai ini dinyalakan
 }
 
 ------------------------------------------------------------------
@@ -701,8 +702,10 @@ local function startTask(name, interval, fn)
 	engine.tasks[name] = true
 	task.spawn(function()
 		while engine.tasks[name] do
-			local ok, err = pcall(fn)
-			if not ok then log(name .. " error: " .. tostring(err)) end
+			if KOCHI.master then
+				local ok, err = pcall(fn)
+				if not ok then log(name .. " error: " .. tostring(err)) end
+			end
 			task.wait(interval or 0.5)
 		end
 	end)
@@ -954,6 +957,15 @@ local function buildUi()
 		Description = "Cegah kick idle 20 menit",
 		Flag = "AntiAfk", Default = true,
 		Callback = function(v) setAntiAfk(v) end,
+	})
+	Tabs.Main:AddToggle({
+		Name = "MASTER — jalankan semua fitur",
+		Description = "Semua auto mati sampai ini nyala",
+		Flag = "Master", Default = false,
+		Callback = function(v)
+			KOCHI.master = v
+			notify("KOCHI", v and "MASTER ON — loop jalan." or "MASTER OFF — semua loop berhenti.", 3)
+		end,
 	})
 	Tabs.Main:AddSlider({
 		Name = "FPS Cap", Min = 30, Max = 240, Step = 10,
