@@ -11,5 +11,5 @@ Panel: https://mochiiww.github.io/kochi-adoptme/
 ## Load
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/mochiiww/kochi-adoptme/refs/heads/main/kooki_adoptme.lua"))()
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/mochiiww/kochi-adoptme@main/kooki_adoptme.lua"))()
 ```

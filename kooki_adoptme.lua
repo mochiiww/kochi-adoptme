@@ -12,7 +12,7 @@
 ]]
 
 local CONFIG_URL = (getgenv and getgenv().KOCHI_CONFIG_URL)
-	or "https://raw.githubusercontent.com/mochiiww/kochi-adoptme/refs/heads/main/config.json"
+	or "https://cdn.jsdelivr.net/gh/mochiiww/kochi-adoptme@main/config.json"
 
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/mochiiww/KochiUI/refs/heads/main/KochiUI.lua"))()
 
