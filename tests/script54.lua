@@ -12,7 +12,7 @@
 ]]
 
 local CONFIG_URL = (getgenv and getgenv().KOCHI_CONFIG_URL)
-	or "https://raw.githubusercontent.com/mochiiww/kochi-adoptme/refs/heads/main/config.json"
+	or "https://cdn.jsdelivr.net/gh/mochiiww/kochi-adoptme@main/config.json"
 
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/mochiiww/KochiUI/refs/heads/main/KochiUI.lua"))()
 
@@ -38,7 +38,7 @@ local KOCHI = {
 	Name = "KOCHI_ADOPTME",
 	Title = "KOCHI",
 	Subtitle = "Adopt Me Utility v2",
-	Version = "2.0.0",
+	Version = "2.1.0",
 	PlaceId = PLACE_ID,
 	Folder = "KOCHI_AdoptMe",
 	ConfigFile = "KOCHI_AdoptMe/config.json",
@@ -264,17 +264,36 @@ local function remote(key, nameList)
 	return r
 end
 
+local inFlight = {}
+local lastFire = {}
+local MIN_GAP = 0.25
+
 local function fire(key, nameList, ...)
 	local r = remote(key, nameList)
 	if not r then return false end
+	if inFlight[key] then return false end
+	local now = os.clock()
+	if lastFire[key] and (now - lastFire[key]) < MIN_GAP then return false end
+	lastFire[key] = now
 	local args = table.pack(...)
+	inFlight[key] = true
 	local ok = pcall(function()
 		if r:IsA("RemoteFunction") then
-			r:InvokeServer(table.unpack(args, 1, args.n))
+			-- InvokeServer bisa menggantung kalau server diam; jangan sampai numpuk.
+			local done = false
+			local co = coroutine.create(function()
+				pcall(function() r:InvokeServer(table.unpack(args, 1, args.n)) end)
+				done = true
+			end)
+			coroutine.resume(co)
+			-- watchdog: kalau InvokeServer tak pernah balik, lepas kunci setelah 5s
+			task.delay(5, function() inFlight[key] = nil end)
 		else
 			r:FireServer(table.unpack(args, 1, args.n))
+			inFlight[key] = nil
 		end
 	end)
+	if not ok then inFlight[key] = nil end
 	return ok
 end
 
@@ -758,6 +777,23 @@ KOCHI.ACTIONS = ACTIONS
 -- loop definitions (dibaca dari config)
 ------------------------------------------------------------------
 
+-- Batch: list panjang (167 target AutoPay) jangan ditembak sekaligus tiap tick.
+local CURSOR = {}
+local TICK_BUDGET = 3
+local function cycle(key, list, fn)
+	if type(list) ~= "table" or #list == 0 then return 0 end
+	local c = CURSOR[key] or 1
+	local n = math.min(TICK_BUDGET, #list)
+	for _ = 1, n do
+		local item = list[c]
+		if item ~= nil then fn(item) end
+		c = c + 1
+		if c > #list then c = 1 end
+	end
+	CURSOR[key] = c
+	return n
+end
+
 local function loopPetFarm()
 	local c = get("PetFarm", {})
 	if not c.Enabled then return end
@@ -776,12 +812,12 @@ end
 local function loopAutoPotion()
 	local c = get("AutoPotion", {})
 	if not c.Enabled then return end
-	for _, pet in ipairs(c.SelectedPets or {}) do
+	cycle("potion", c.SelectedPets, function(pet)
 		for potion in pairs(c.PotionVersionFilter or {}) do
 			ACTIONS.usePotion(pet, potion)
 			break
 		end
-	end
+	end)
 end
 
 local function loopAutoNeon()
@@ -792,21 +828,21 @@ local function loopAutoNeon()
 		if c.MakeMega then ACTIONS.makeMega(nil) end
 		return
 	end
-	for _, pet in ipairs(c.SelectedPets or {}) do
+	cycle("neon", c.SelectedPets, function(pet)
 		ACTIONS.makeNeon(pet)
 		if c.MakeMega then ACTIONS.makeMega(pet) end
-	end
+	end)
 end
 
 local function loopAutoRecycle()
 	local c = get("AutoRecycle", {})
 	if not c.Enabled then return end
-	for _, entry in ipairs(c.Pets or {}) do
+	cycle("recycle", c.Pets, function(entry)
 		local pet = entry:match("^([^:]+)")
 		if pet and not (c.Excluded and table.find(c.Excluded, pet)) then
 			ACTIONS.recycle(pet)
 		end
-	end
+	end)
 end
 
 local function loopAutoTrade()
@@ -819,24 +855,27 @@ end
 local function loopAutoPay()
 	local c = get("AutoPay", {})
 	if not c.Enabled then return end
-	for _, who in ipairs(c.TargetPlayer or {}) do
+	cycle("pay", c.TargetPlayer, function(who)
 		ACTIONS.payPlayer(who, 1)
-	end
+	end)
 end
 
 local function loopAutoBuy()
 	local c = get("AutoBuy", {})
 	if not c.Enabled then return end
+	local pairsList = {}
 	for i, item in ipairs(c.SelectedItems or {}) do
-		local amt = (c.BuyAmounts or {})[i] or 1
-		ACTIONS.buyItem(item, amt)
+		pairsList[#pairsList + 1] = { item = item, amt = (c.BuyAmounts or {})[i] or 1 }
 	end
+	cycle("buy", pairsList, function(entry)
+		ACTIONS.buyItem(entry.item, entry.amt)
+	end)
 end
 
 local function loopAutoOpen()
 	local c = get("AutoOpen", {})
 	if not c.Enabled then return end
-	for _, item in ipairs(c.Items or {}) do ACTIONS.openBox(item, 1) end
+	cycle("open", c.Items, function(item) ACTIONS.openBox(item, 1) end)
 end
 
 local function loopBabyFarm()
@@ -1392,6 +1431,32 @@ end
 ------------------------------------------------------------------
 -- boot
 ------------------------------------------------------------------
+
+-- Buang UI lama dulu: tanpa ini, load ulang numpuk GUI dan loop ganda.
+local function cleanupOld()
+	local holders = {}
+	pcall(function() table.insert(holders, game:GetService("CoreGui")) end)
+	pcall(function() table.insert(holders, LocalPlayer:FindFirstChild("PlayerGui")) end)
+	if gethui then pcall(function() table.insert(holders, gethui()) end) end
+	local killed = 0
+	local seen = {}
+	for _, holder in ipairs(holders) do
+		if holder and not seen[holder] then
+			seen[holder] = true
+			local list = holder:GetDescendants()
+			for _, ch in ipairs(list) do
+				if ch.Name == KOCHI.Name or ch.Name == "KOCHI_ADOPTME" or ch.Name == "KOCHI_API" then
+					pcall(function() ch:Destroy() end)
+					killed = killed + 1
+				end
+			end
+		end
+	end
+	if killed > 0 then log("cleanup: " .. killed .. " UI lama dibuang") end
+	return killed
+end
+KOCHI.cleanupOld = cleanupOld
+cleanupOld()
 
 loadSpots()
 KOCHI.Window = buildUi()
