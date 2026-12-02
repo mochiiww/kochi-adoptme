@@ -1398,10 +1398,14 @@ local function cleanupOld()
 	local holders = {}
 	pcall(function() table.insert(holders, game:GetService("CoreGui")) end)
 	pcall(function() table.insert(holders, LocalPlayer:FindFirstChild("PlayerGui")) end)
+	if gethui then pcall(function() table.insert(holders, gethui()) end) end
 	local killed = 0
+	local seen = {}
 	for _, holder in ipairs(holders) do
-		if holder then
-			for _, ch in ipairs(holder:GetChildren()) do
+		if holder and not seen[holder] then
+			seen[holder] = true
+			local list = holder:GetDescendants()
+			for _, ch in ipairs(list) do
 				if ch.Name == KOCHI.Name or ch.Name == "KOCHI_ADOPTME" or ch.Name == "KOCHI_API" then
 					pcall(function() ch:Destroy() end)
 					killed += 1
