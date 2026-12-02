@@ -1301,6 +1301,10 @@ else
 end
 
 _G.KOCHI_ADOPTME = KOCHI
+if getgenv then
+	local genv = getgenv()
+	if type(genv) == "table" then genv.KOCHI_ADOPTME = KOCHI end
+end
 KOCHI.tasks = engine.tasks
 KOCHI.engine = engine
 notify("KOCHI", "Adopt Me Utility v" .. KOCHI.Version .. " loaded.", 4)
