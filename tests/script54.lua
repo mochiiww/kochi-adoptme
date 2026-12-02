@@ -47,6 +47,7 @@ local KOCHI = {
 	Spots = {},
 	Logs = {},
 	master = false, -- semua loop berhenti sampai ini dinyalakan
+	allowRemoteFunctions = false, -- RF Adopt Me butuh argumen persis; nyalakan setelah bound+arg benar
 }
 
 ------------------------------------------------------------------
@@ -265,6 +266,7 @@ local function remote(key, nameList)
 	return r
 end
 
+KOCHI.fireCount = {}
 local inFlight = {}
 local lastFire = {}
 local MIN_GAP = 0.25
@@ -272,22 +274,24 @@ local MIN_GAP = 0.25
 local function fire(key, nameList, ...)
 	local r = remote(key, nameList)
 	if not r then return false end
+	if r:IsA("RemoteFunction") and KOCHI.allowRemoteFunctions == false then
+		return false -- opt-out: RemoteFunction memang bisa nge-blok
+	end
 	if inFlight[key] then return false end
 	local now = os.clock()
 	if lastFire[key] and (now - lastFire[key]) < MIN_GAP then return false end
 	lastFire[key] = now
+	KOCHI.fireCount[key] = (KOCHI.fireCount[key] or 0) + 1
 	local args = table.pack(...)
 	inFlight[key] = true
 	local ok = pcall(function()
 		if r:IsA("RemoteFunction") then
-			-- InvokeServer bisa menggantung kalau server diam; jangan sampai numpuk.
-			local done = false
-			local co = coroutine.create(function()
+			-- InvokeServer memblokir thread pemanggil. task.spawn = thread lain,
+			-- jadi UI dan loop lain tidak ikut beku.
+			task.spawn(function()
 				pcall(function() r:InvokeServer(table.unpack(args, 1, args.n)) end)
-				done = true
+				inFlight[key] = nil
 			end)
-			coroutine.resume(co)
-			-- watchdog: kalau InvokeServer tak pernah balik, lepas kunci setelah 5s
 			task.delay(5, function() inFlight[key] = nil end)
 		else
 			r:FireServer(table.unpack(args, 1, args.n))
@@ -703,6 +707,8 @@ local function startTask(name, interval, fn)
 	task.spawn(function()
 		while engine.tasks[name] do
 			if KOCHI.master then
+				KOCHI.ticks = KOCHI.ticks or {}
+				KOCHI.ticks[name] = (KOCHI.ticks[name] or 0) + 1
 				local ok, err = pcall(fn)
 				if not ok then log(name .. " error: " .. tostring(err)) end
 			end
@@ -931,6 +937,75 @@ end
 ------------------------------------------------------------------
 -- UI
 ------------------------------------------------------------------
+
+-- Responsive: layar HP (floating window / fullscreen) lebih kecil dari 840x560.
+-- Fixed-size window bikin header + tombol atas kepotong sampai keluar layar.
+local DESIGN_W, DESIGN_H = 840, 560
+
+function KOCHI.computeFit(w, h, insetY)
+	local margin = 10
+	local availW = math.max(200, (w or 1280) - margin * 2)
+	local availH = math.max(160, (h or 720) - (insetY or 0) - margin * 2)
+	local s = math.min(availW / DESIGN_W, availH / DESIGN_H, 1)
+	if s < 0.30 then s = 0.30 end
+	return s
+end
+
+function KOCHI.guiInsetY()
+	local inset = 0
+	pcall(function()
+		local gs = game:GetService("GuiService")
+		local ok, a = pcall(function() return gs:GetGuiInset() end)
+		if ok and a and a.Y then inset = a.Y end
+	end)
+	-- fallback: topbar HP lebih tebal (46-60px) daripada desktop (36px)
+	if (not inset or inset == 0) and UserInputService.TouchEnabled then inset = 58 end
+	return inset
+end
+
+function KOCHI.fit()
+	local win = KOCHI.Window
+	if not win or not win.Main or not win.Gui then return end
+	local cam = workspace.CurrentCamera
+	local vp = (cam and cam.ViewportSize) or Vector2.new(1280, 720)
+	local inset = KOCHI.guiInsetY()
+	local s = KOCHI.computeFit(vp.X, vp.Y, inset)
+
+	local us = win.Main:FindFirstChild("KOCHI_UI_SCALE")
+	if not us then
+		us = Instance.new("UIScale")
+		us.Name = "KOCHI_UI_SCALE"
+		us.Parent = win.Main
+	end
+	us.Scale = s
+
+	-- tempel ke atas (jangkauan jempol), bukan tengah layar
+	win.Main.AnchorPoint = Vector2.new(0.5, 0)
+	win.Main.Position = UDim2.new(0.5, 0, 0, inset + 10)
+	KOCHI.scale = s
+	KOCHI.insetY = inset
+	return s
+end
+
+function KOCHI.watchViewport()
+	local function hookCam(cam)
+		if not cam then return end
+		pcall(function()
+			addConn(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function() KOCHI.fit() end))
+		end)
+	end
+	hookCam(workspace.CurrentCamera)
+	pcall(function()
+		addConn(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+			hookCam(workspace.CurrentCamera)
+			KOCHI.fit()
+		end))
+	end)
+	-- floating window di HP bisa berubah tanpa ganti kamera
+	pcall(function()
+		addConn(UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(function() KOCHI.fit() end))
+	end)
+end
 
 local function buildUi()
 	local Window = Library:CreateWindow({
@@ -1376,6 +1451,11 @@ function KOCHI.readState()
 		missing = KOCHI.missReport or {},
 		config = KOCHI.Config,
 		tasks = {},
+		master = KOCHI.master,
+		scale = KOCHI.scale,
+		insetY = KOCHI.insetY,
+		ticks = KOCHI.ticks or {},
+		fired = KOCHI.fireCount,
 	}
 	for name in pairs(engine.tasks) do table.insert(out.tasks, name) end
 	table.sort(out.tasks)
@@ -1410,7 +1490,11 @@ function KOCHI.installBridge()
 	local setf = Instance.new("BindableFunction")
 	setf.Name = "SetFlag"
 	setf.OnInvoke = function(path, value)
-		set(path, value)
+		if path == "Master" then
+			KOCHI.master = value == true
+		else
+			set(path, value)
+		end
 		syncLoops()
 		state.Value = KOCHI.readState()
 		return HttpService:JSONEncode({ ok = true, path = path, value = get(path) })
@@ -1425,6 +1509,27 @@ function KOCHI.installBridge()
 		return HttpService:JSONEncode({ bound = b, missing = m })
 	end
 	bind.Parent = api
+
+	local peek = Instance.new("BindableFunction")
+	peek.Name = "Peek"
+	peek.OnInvoke = function()
+		local n = 0
+		for name, on in pairs(engine.tasks) do n = n + 1 end
+		return HttpService:JSONEncode({ master = KOCHI.master, tasks = n,
+			ticks = KOCHI.ticks or {}, fired = KOCHI.fireCount })
+	end
+	peek.Parent = api
+
+	local fireFn = Instance.new("BindableFunction")
+	fireFn.Name = "Fire"
+	fireFn.OnInvoke = function(action, a, b)
+		local fn = ACTIONS[action]
+		if not fn then return "no_action" end
+		local ok, res = pcall(fn, a, b)
+		state.Value = KOCHI.readState()
+		return HttpService:JSONEncode({ ok = ok, res = res, fired = KOCHI.fireCount })
+	end
+	fireFn.Parent = api
 
 	local reload = Instance.new("BindableFunction")
 	reload.Name = "ReloadConfig"
@@ -1472,6 +1577,8 @@ cleanupOld()
 
 loadSpots()
 KOCHI.Window = buildUi()
+pcall(KOCHI.fit)
+pcall(KOCHI.watchViewport)
 KOCHI.Library = Library
 
 local first = KOCHI.Window.Tabs and KOCHI.Window.Tabs[1]
