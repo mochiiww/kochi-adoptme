@@ -450,8 +450,8 @@ local function setFly(on, speed)
 		if move.Magnitude > 0 then
 			dir = (cam.CFrame.LookVector * move.Z + cam.CFrame.RightVector * move.X)
 		end
-		if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir = 0 + Vector3.yAxis end
-		if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then dir -= Vector3.yAxis end
+		if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir = dir + Vector3.yAxis end
+		if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then dir = dir - Vector3.yAxis end
 		bv.Velocity = dir * (speed or 60)
 		h.PlatformStand = true
 	end)

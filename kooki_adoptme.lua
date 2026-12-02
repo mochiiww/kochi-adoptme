@@ -293,26 +293,46 @@ local function scanRemotes()
 	return list
 end
 
--- Bind remote asli ke ACTIONS lewat keyword. Nama remote beda tiap update,
--- jadi keyword lebih tahan lama daripada nama persis.
+-- Kandidat remote hasil scan in-game (Adopt Me, place 920587237).
+-- Dicocokkan lewat akhiran nama; kalau tidak ada, jatuh ke keyword.
+local BIND_CANDIDATES = {
+	collectEgg = { "AdminAbuseAPI/CollectDrop", "EggAPI/Collect", "EggAPI/Claim" },
+	buyEgg = { "EggAPI/Buy", "EggAPI/Purchase", "ShopAPI/BuyEgg" },
+	hatchEgg = { "PetAPI/MarkHatched", "PetAPI/PetHatched", "EggAPI/Hatch" },
+	feedPet = { "PetAPI/ConsumeFoodObject" },
+	petTask = { "PetAPI/ClaimProgressionReward", "PetAPI/PetPetted" },
+	makeNeon = { "PetAPI/DoNeonFusion" },
+	makeMega = { "PetAPI/DoNeonFusion", "PetAPI/SkipNeonFusion" },
+	usePotion = { "EffectsAPI/DrinkGrowPotion", "EffectsAPI/DrinkCureAllPotion", "EffectsAPI/DrinkBigHeadPotion" },
+	recycle = { "PetRecyclerAPI/PetsReleased", "PetRecyclerAPI/RewardReceived", "PetRecyclerAPI/TicketsCollected" },
+	tradeAccept = { "TradeAPI/AcceptNegotiation", "TradeAPI/ConfirmTrade", "TradeAPI/AcceptOrDeclineTradeRequest" },
+	payPlayer = { "PayAPI/Collect" },
+	buyItem = { "ShopAPI/BuyItem" },
+	openBox = { "LootBoxAPI/ExchangeItemForReward", "LootBoxAPI/ClaimLoginHandouts" },
+	register = { "TradeAPI/BeginQuiz", "PlayerProfileAPI/CastTradeVote" },
+	lure = { "PlaceableToolAPI/SetItemForTrade" },
+	bait = { "PetObjectAPI/CreateFoodCannonObject" },
+	taskBoard = { "TasksAPI/Claim", "DailiesAPI/Claim", "AchievementsAPI/ClaimReward" },
+}
+
 local BIND_KEYWORDS = {
 	collectEgg = { "collectegg", "eggcollect", "claimegg", "eggclaim" },
-	buyEgg = { "buyegg", "eggbuypurchase", "purchaseegg", "eggshop" },
+	buyEgg = { "buyegg", "eggbuypurchase", "purchaseegg" },
 	hatchEgg = { "hatchegg", "eggopen", "openegg" },
-	feedPet = { "feedpet", "petfeed", "feed" },
-	petTask = { "pettask", "dotask", "taskcomplete", "starttask" },
-	makeNeon = { "makeneon", "neon", "combinepet" },
-	makeMega = { "makemega", "mega" },
-	usePotion = { "usepotion", "applypotion", "potion" },
-	recycle = { "recyclepet", "petrecycle", "recycle" },
-	tradeAccept = { "accepttrade", "tradeaccept", "confirmtrade" },
-	payPlayer = { "payplayer", "givebucks", "cashtransfer", "payment" },
-	buyItem = { "buyitem", "purchaseitem", "shopbuy", "purchase" },
-	openBox = { "openbox", "unbox", "openchest", "useitem" },
+	feedPet = { "feedpet", "petfeed" },
+	petTask = { "pettask", "dotask", "taskcomplete" },
+	makeNeon = { "makeneon", "neonfusion" },
+	makeMega = { "makemega" },
+	usePotion = { "usepotion", "applypotion", "drinkpotion" },
+	recycle = { "recyclepet", "petrecycle", "petsreleased" },
+	tradeAccept = { "accepttrade", "tradeaccept", "acceptnegotiation" },
+	payPlayer = { "payplayer", "givebucks", "payapi" },
+	buyItem = { "buyitem", "purchaseitem", "shopapi" },
+	openBox = { "openbox", "unbox", "lootbox" },
 	register = { "register", "createaccount" },
-	lure = { "loadlure", "placelure", "lure" },
-	bait = { "usebait", "throwbait", "bait" },
-	taskBoard = { "taskboard", "claimtask", "tasks" },
+	lure = { "loadlure", "placelure" },
+	bait = { "usebait", "throwbait" },
+	taskBoard = { "taskboard", "claimtask" },
 }
 
 local function remoteObjects()
@@ -330,17 +350,32 @@ end
 function KOCHI.autoBind()
 	local objs = remoteObjects()
 	local bound, misses = {}, {}
-	for action, keys in pairs(BIND_KEYWORDS) do
+	for action in pairs(BIND_KEYWORDS) do
 		local picked = nil
-		for _, obj in ipairs(objs) do
-			local n = string.lower(obj.Name)
-			for _, k in ipairs(keys) do
-				if string.find(n, k, 1, true) then
+		-- 1. kandidat persis (akhiran nama penuh)
+		for _, cand in ipairs(BIND_CANDIDATES[action] or {}) do
+			for _, obj in ipairs(objs) do
+				local full = obj:GetFullName()
+				local lc = string.lower(cand)
+				if string.sub(string.lower(full), -#lc) == lc and string.find(string.lower(full), "api", 1, true) then
 					picked = obj
 					break
 				end
 			end
 			if picked then break end
+		end
+		-- 2. fallback keyword
+		if not picked then
+			for _, obj in ipairs(objs) do
+				local n = string.lower(obj.Name)
+				for _, k in ipairs(BIND_KEYWORDS[action]) do
+					if string.find(n, k, 1, true) then
+						picked = obj
+						break
+					end
+				end
+				if picked then break end
+			end
 		end
 		if picked then
 			remoteCache[action] = picked
