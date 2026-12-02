@@ -293,6 +293,110 @@ local function scanRemotes()
 	return list
 end
 
+-- Bind remote asli ke ACTIONS lewat keyword. Nama remote beda tiap update,
+-- jadi keyword lebih tahan lama daripada nama persis.
+local BIND_KEYWORDS = {
+	collectEgg = { "collectegg", "eggcollect", "claimegg", "eggclaim" },
+	buyEgg = { "buyegg", "eggbuypurchase", "purchaseegg", "eggshop" },
+	hatchEgg = { "hatchegg", "eggopen", "openegg" },
+	feedPet = { "feedpet", "petfeed", "feed" },
+	petTask = { "pettask", "dotask", "taskcomplete", "starttask" },
+	makeNeon = { "makeneon", "neon", "combinepet" },
+	makeMega = { "makemega", "mega" },
+	usePotion = { "usepotion", "applypotion", "potion" },
+	recycle = { "recyclepet", "petrecycle", "recycle" },
+	tradeAccept = { "accepttrade", "tradeaccept", "confirmtrade" },
+	payPlayer = { "payplayer", "givebucks", "cashtransfer", "payment" },
+	buyItem = { "buyitem", "purchaseitem", "shopbuy", "purchase" },
+	openBox = { "openbox", "unbox", "openchest", "useitem" },
+	register = { "register", "createaccount" },
+	lure = { "loadlure", "placelure", "lure" },
+	bait = { "usebait", "throwbait", "bait" },
+	taskBoard = { "taskboard", "claimtask", "tasks" },
+}
+
+local function remoteObjects()
+	local out = {}
+	for _, holder in ipairs(collectHolders()) do
+		for _, d in ipairs(holder:GetDescendants()) do
+			if d:IsA("RemoteEvent") or d:IsA("RemoteFunction") or d:IsA("UnreliableRemoteEvent") then
+				table.insert(out, d)
+			end
+		end
+	end
+	return out
+end
+
+function KOCHI.autoBind()
+	local objs = remoteObjects()
+	local bound, misses = {}, {}
+	for action, keys in pairs(BIND_KEYWORDS) do
+		local picked = nil
+		for _, obj in ipairs(objs) do
+			local n = string.lower(obj.Name)
+			for _, k in ipairs(keys) do
+				if string.find(n, k, 1, true) then
+					picked = obj
+					break
+				end
+			end
+			if picked then break end
+		end
+		if picked then
+			remoteCache[action] = picked
+			bound[#bound + 1] = action .. " -> " .. picked.Name
+		else
+			misses[#misses + 1] = action
+		end
+	end
+	KOCHI.boundReport = bound
+	KOCHI.missReport = misses
+	log(string.format("autoBind: %d bound, %d missing", #bound, #misses))
+	return bound, misses
+end
+
+-- SelfTest: jalan di executor, hasilnya disalin ke clipboard biar bisa dikirim balik.
+function KOCHI.selfTest()
+	local lines = {}
+	local function add(k, ok, extra)
+		lines[#lines + 1] = string.format("%-26s %s%s", k, ok and "PASS" or "FAIL", extra and ("  " .. tostring(extra)) or "")
+	end
+	local okCall = pcall(function()
+		add("place id", game.PlaceId == KOCHI.PlaceId, tostring(game.PlaceId))
+		add("kochi lib", type(Library) == "table" and Library.CreateWindow ~= nil)
+		add("window", KOCHI.Window ~= nil and KOCHI.Window.Gui ~= nil)
+		add("config sections", type(KOCHI.Config.config) == "table", KOCHI.Config.displayName or "?")
+		add("character", LocalPlayer.Character ~= nil)
+		add("humanoid", humanoid() ~= nil)
+		local r = scanRemotes()
+		add("remotes scanned", #r > 0, #r)
+		local b, m = KOCHI.autoBind()
+		add("actions bound", #b > 0, #b .. "/" .. (#b + #m))
+		local taskCount = 0
+		for _ in pairs(engine.tasks) do taskCount = taskCount + 1 end
+		add("loops running", taskCount > 0, taskCount)
+		local probes = { "BuyEgg", "CollectEgg", "Trade", "Potion", "Neon", "Recycle", "Pay" }
+		local found = {}
+		for _, p in ipairs(probes) do
+			for _, full in ipairs(r) do
+				if string.find(string.lower(full), string.lower(p), 1, true) then
+					found[#found + 1] = p
+					break
+				end
+			end
+		end
+		add("keyword hits", #found > 0, table.concat(found, ","))
+	end)
+	if not okCall then
+		lines[#lines + 1] = "selftest error: " .. tostring(okCall)
+	end
+	local text = "# KOCHI SELFTEST\n" .. table.concat(lines, "\n")
+	pcall(function() setclipboard(text) end)
+	if KOCHI.ui and KOCHI.ui.testBox then pcall(function() KOCHI.ui.testBox:Set(text) end) end
+	notify("SelfTest", "Report disalin ke clipboard.", 4)
+	return text
+end
+
 ------------------------------------------------------------------
 -- player tools
 ------------------------------------------------------------------
@@ -1076,6 +1180,24 @@ local function buildUi()
 		pcall(function() setclipboard(table.concat(KOCHI.Remotes, "\n")) end)
 		notify("Remote", "Daftar disalin.", 3)
 	end })
+	Tabs.Remote:AddSection("BINDING", true)
+	local bindList = Tabs.Remote:AddDropdown({ Name = "Terpasang", Options = { "(belum bind)" }, Multi = false })
+	Tabs.Remote:AddButton({
+		Name = "Auto Bind",
+		Description = "Cocokkan nama remote ke aksi lewat keyword",
+		Callback = function()
+			local b, m = KOCHI.autoBind()
+			pcall(function() bindList:Refresh(#b > 0 and b or { "(tidak ada yang cocok)" }) end)
+			notify("Bind", (#b) .. " aksi terpasang, " .. (#m) .. " belum.", 5)
+		end,
+	})
+	Tabs.Remote:AddButton({
+		Name = "Self Test",
+		Description = "Cek semua fitur, hasil disalin ke clipboard",
+		Callback = function()
+			KOCHI.selfTest()
+		end,
+	})
 
 	---------------------------------------------------------------- config
 	Tabs.Config = Window:AddTab({ Name = "Config", Section = "System" })
@@ -1179,4 +1301,6 @@ else
 end
 
 _G.KOCHI_ADOPTME = KOCHI
+KOCHI.tasks = engine.tasks
+KOCHI.engine = engine
 notify("KOCHI", "Adopt Me Utility v" .. KOCHI.Version .. " loaded.", 4)
