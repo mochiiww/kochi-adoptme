@@ -1,0 +1,798 @@
+{
+  "templateName": "kochi_adoptme",
+  "displayName": "KOCHI PS 1 PET",
+  "description": "KOCHI",
+  "icon": "Crown",
+  "color": "yellow",
+  "config": {
+    "Dashboard": {
+      "Enabled": true,
+      "SyncConfig": true,
+      "GroupName": ""
+    },
+    "Settings": {
+      "AutoShowUI": true,
+      "ShowOverlay": true,
+      "ReduceGraphics": false,
+      "FPSCap": 3,
+      "LureId": "lightning_dimension_2026_cake_bait",
+      "TradeInvites": "Everyone"
+    },
+    "BabyFarm": true,
+    "AutoCertificate": false,
+    "Event": {
+      "LightningDimension": true,
+      "MaxBaits": 3,
+      "PropHunt": false
+    },
+    "PetFarm": {
+      "Enabled": true,
+      "FarmEggs": false,
+      "BuyEggs": true,
+      "EggTypes": [
+        "pet_recycler_2025_crystal_egg"
+      ],
+      "BuyEggType": "fairytale_egg_2026_fairytale_egg",
+      "MaxPets": 1,
+      "FarmUntilFullGrown": true,
+      "PrioritizeFriendship": false,
+      "SelectiveFarm": true,
+      "SelectedPetTypes": [
+        "winter_2026_hooray"
+      ]
+    },
+    "TaskExclusion": {
+      "Enabled": true,
+      "ExcludedTasks": []
+    },
+    "PetPen": {
+      "Enabled": true,
+      "Eggs": [],
+      "Pets": [
+        "beach_2024_mahi_mahi",
+        "halloween_2026_caramelgeist",
+        "basic_egg_2022_camel",
+        "fairytale_egg_2026_budgie_witch",
+        "basic_egg_2022_poodle",
+        "fairytale_egg_2026_princess_mare",
+        "dailies_2025_shih_tzu",
+        "basic_egg_2022_donkey",
+        "camping_2025_muskrat"
+      ],
+      "Priority": [
+        "regular",
+        "neon"
+      ],
+      "Excluded": [
+        "penguins_2025_dango_penguins",
+        "rgb_chameleon",
+        "dragon",
+        "food_pets_2026_dragonfruit_fox",
+        "pet_recycler_2025_emberlight",
+        "ice_dimension_2025_frostbite_bear",
+        "releaser_refresh_2026_kiwi_kiwi",
+        "releaser_refresh_2026_strawberry_tortle",
+        "admin_abuse_2025_sushi_penguin",
+        "rgb_squid",
+        "unicorn",
+        "admin_abuse_egg_2026_robot_chicken",
+        "what_the_fork_2026_chihuahua",
+        "fairytale_egg_2026_huntsrobin",
+        "fairytale_egg_2026_blind_mice",
+        "halloween_2026_bubblegeist",
+        "halloween_2026_bobageist",
+        "halloween_2026_skelicorn",
+        "halloween_2026_jump_scare"
+      ]
+    },
+    "AutoPotion": {
+      "Enabled": true,
+      "SelectedPets": [
+        "winter_2026_hooray"
+      ],
+      "PotionVersionFilter": {
+        "fairytale_egg_2026_granny_wolf": [
+          "regular",
+          "neon",
+          "mega"
+        ],
+        "fairytale_egg_2026_clumpty": [
+          "regular",
+          "neon",
+          "mega"
+        ],
+        "lightning_dimension_2026_hornet": [
+          "regular",
+          "neon",
+          "mega"
+        ],
+        "lightning_dimension_2026_kingfisher": [
+          "regular",
+          "neon",
+          "mega"
+        ],
+        "what_the_fork_2026_chihuahua": [
+          "regular",
+          "mega",
+          "neon"
+        ],
+        "halloween_2026_gloomygeist": [
+          "regular",
+          "neon",
+          "mega"
+        ],
+        "halloween_2026_jump_scare": [
+          "regular",
+          "mega",
+          "neon"
+        ],
+        "fairytale_egg_2026_little_lamb": [
+          "regular",
+          "neon",
+          "mega"
+        ],
+        "fairytale_egg_2026_crimson_cape": [
+          "regular",
+          "mega",
+          "neon"
+        ],
+        "fairytale_egg_2026_huntsrobin": [
+          "regular",
+          "neon",
+          "mega"
+        ],
+        "fairytale_egg_2026_blind_mice": [
+          "regular",
+          "mega",
+          "neon"
+        ],
+        "winter_2026_hooray": [
+          "regular"
+        ]
+      }
+    },
+    "AutoNeon": {
+      "Enabled": true,
+      "MakeMega": true,
+      "NeonAll": true,
+      "SelectedPets": [
+        "summer_2026_ruddy_duck"
+      ],
+      "MaxPerType": {}
+    },
+    "AutoRecycle": {
+      "Enabled": true,
+      "RarityFilter": {
+        "common": [
+          "neon",
+          "mega"
+        ],
+        "uncommon": [
+          "neon",
+          "mega"
+        ],
+        "rare": [],
+        "ultra_rare": []
+      },
+      "Pets": [
+        "fairytale_egg_2026_budgie_witch:neon",
+        "fairytale_egg_2026_budgie_witch:mega",
+        "endangered_2026_black_rhino:neon",
+        "endangered_2026_black_rhino:mega",
+        "endangered_2026_black_tiger:neon",
+        "endangered_2026_black_tiger:mega",
+        "endangered_2026_black_footed_ferret:neon",
+        "endangered_2026_black_footed_ferret:mega",
+        "endangered_2026_california_condor:neon",
+        "endangered_2026_california_condor:mega",
+        "basic_egg_2022_ant:neon",
+        "basic_egg_2022_ant:mega",
+        "endangered_2026_galapagos_sea_lion:neon",
+        "endangered_2026_galapagos_sea_lion:mega",
+        "basic_egg_2022_mouse:neon",
+        "basic_egg_2022_mouse:mega",
+        "buffalo:neon",
+        "buffalo:mega",
+        "fairytale_egg_2026_miss_muffet:neon",
+        "fairytale_egg_2026_miss_muffet:mega",
+        "fairytale_egg_2026_thumbellina_caterpillar:neon",
+        "fairytale_egg_2026_thumbellina_caterpillar:mega",
+        "otter:neon",
+        "otter:mega",
+        "cat:neon",
+        "cat:mega",
+        "dog:neon",
+        "dog:mega",
+        "basic_egg_2022_camel:neon",
+        "basic_egg_2022_camel:mega",
+        "chocolate_labrador:neon",
+        "chocolate_labrador:mega",
+        "beach_2024_mahi_mahi:neon",
+        "beach_2024_mahi_mahi:mega",
+        "endangered_2026_kakapo:neon",
+        "endangered_2026_kakapo:mega",
+        "summer_2026_irish_setter:neon",
+        "summer_2026_irish_setter:mega",
+        "fennec:neon",
+        "fennec:mega",
+        "basic_egg_2022_donkey:neon",
+        "basic_egg_2022_donkey:mega",
+        "camping_2025_muskrat:neon",
+        "camping_2025_muskrat:mega",
+        "basic_egg_2022_poodle:neon",
+        "basic_egg_2022_poodle:mega",
+        "fairytale_egg_2026_princess_mare:neon",
+        "fairytale_egg_2026_princess_mare:mega",
+        "puma:neon",
+        "puma:mega",
+        "snow_cat:neon",
+        "snow_cat:mega",
+        "dailies_2025_shih_tzu:neon",
+        "dailies_2025_shih_tzu:mega",
+        "fairytale_egg_2026_clumpty",
+        "basic_egg_2022_orangutan",
+        "basic_egg_2022_parakeet",
+        "endangered_2026_mexican_wolf:neon",
+        "endangered_2026_mexican_wolf:mega",
+        "fairytale_egg_2026_granny_wolf",
+        "basic_egg_2022_zebra:neon",
+        "basic_egg_2022_zebra:mega",
+        "fairytale_egg_2026_crimson_cape:neon",
+        "fairytale_egg_2026_crimson_cape:mega",
+        "fairytale_egg_2026_huntsrobin:neon",
+        "fairytale_egg_2026_huntsrobin:mega",
+        "fairytale_egg_2026_blind_mice:neon",
+        "fairytale_egg_2026_blind_mice:mega"
+      ],
+      "Keep": {},
+      "Excluded": [
+        "2d_kitty",
+        "basic_egg_2022_alicorn",
+        "basic_egg_2022_ancient_dragon",
+        "endangered_2026_blue_whale",
+        "diamond_dragon",
+        "diamond_griffin",
+        "beach_2024_diamond_mahi_mahi",
+        "diamond_unicorn",
+        "basic_egg_2022_dragonfly",
+        "summer_2026_sheepdog",
+        "lss_2026_glormy_crab",
+        "golden_griffin",
+        "golden_dragon",
+        "golden_unicorn",
+        "summer_2026_acorn_wizard",
+        "summer_2026_acorn_knight",
+        "pet_progression_2026_purrowl",
+        "summer_2026_river_otter",
+        "summer_2026_ruddy_duck",
+        "endangered_2026_sea_turtle",
+        "summer_2026_stygian_owl",
+        "summer_2026_storm_condor",
+        "admin_abuse_2025_sushi_penguin",
+        "bees_wagon_2026_sunflower_friend",
+        "summer_2026_lake_monster",
+        "bees_wagon_2026_violet_friend",
+        "penguins_2025_dango_penguins",
+        "food_pets_2026_dragonfruit_fox",
+        "pet_recycler_2025_emberlight",
+        "birthday_2026_birthday_butterfly",
+        "2d_tuesdays_2025_box",
+        "fairytale_egg_2026_little_lamb",
+        "releaser_refresh_2026_strawberry_tortle",
+        "2d_refresh_2026_2d_dog",
+        "2d_tuesdays_2025_2d_kitty",
+        "rgb_chameleon",
+        "rgb_squid"
+      ]
+    },
+    "AutoTrade": {
+      "Enabled": true,
+      "AutoAcceptTrades": true,
+      "AutoLeaveAfterTrades": false,
+      "Usernames": [
+        "wikpratgog2",
+        "bokursigma",
+        "b1ruruu"
+      ],
+      "TradeMode": "specific",
+      "Categories": [
+        "pets"
+      ],
+      "Items": [
+        "diamond_unicorn",
+        "diamond_griffin",
+        "diamond_dragon",
+        "food_pets_2026_dragonfruit_fox",
+        "pet_recycler_2025_emberlight",
+        "ice_dimension_2025_frostbite_bear",
+        "summer_2026_stygian_owl",
+        "admin_abuse_2025_sushi_penguin",
+        "bees_wagon_2026_sunflower_friend",
+        "summer_2026_lake_monster",
+        "bees_wagon_2026_violet_friend",
+        "admin_abuse_egg_2026_robot_chicken",
+        "releaser_refresh_2026_kiwi_kiwi",
+        "unicorn",
+        "penguins_2025_dango_penguins",
+        "pet_progression_2026_purrowl",
+        "rgb_squid",
+        "what_the_fork_2026_chihuahua",
+        "releaser_refresh_2026_strawberry_tortle",
+        "fairytale_egg_2026_blind_mice",
+        "fairytale_egg_2026_huntsrobin",
+        "fairytale_egg_2026_little_lamb",
+        "cat_cafe_2026_pain_au_chat",
+        "halloween_2026_jump_scare",
+        "halloween_2026_tomb_spider",
+        "halloween_2026_skelicorn",
+        "halloween_2026_bubblegeist",
+        "halloween_2026_bobageist",
+        "nograv_potion",
+        "big_head_potion",
+        "pet_bonus_bucks_potion",
+        "pet_choose_ailment_potion",
+        "cure_all_potion",
+        "pet_ailment_schedule_potion",
+        "pet_silly_face_potion",
+        "home_teleport_potion",
+        "hyperspeed_potion",
+        "pet_polymorph_potion",
+        "pet_preference_ailment_potion",
+        "pet_trick_potion",
+        "pet_shrink_potion",
+        "tiny_pet_age_potion",
+        "gifthat_2026_chocolate_chip_bat_dragon_backpack",
+        "legend_hat_2022_regal_chest",
+        "legend_hat_2022_simple_chest",
+        "gifthat_2026_rotating_periscope",
+        "halloween_2026_escaped_hauntlet_too",
+        "gifthat_2026_diamond_glasses",
+        "gifthat_2026_pink_cowboy_hat",
+        "gifthat_2026_zebra_backpack",
+        "halloween_2026_stray_cat_dragon",
+        "ice_dimension_2025_frostbite_bear_and_cub_animated_sticker",
+        "beach_2024_diamond_mahi_mahi",
+        "basic_egg_2022_ancient_dragon",
+        "basic_egg_2022_dragonfly",
+        "golden_griffin",
+        "golden_unicorn",
+        "lightning_dimension_2026_hornet",
+        "lightning_dimension_2026_kingfisher",
+        "lightning_dimension_2026_raiyuu"
+      ],
+      "ItemCounts": [
+        "100"
+      ],
+      "GlobalPetFilter": {
+        "Versions": [
+          "mega",
+          "neon"
+        ],
+        "Ages": [
+          "6"
+        ]
+      },
+      "PetFilters": {
+        "penguins_2025_dango_penguins": {
+          "regular": [],
+          "mega": [],
+          "neon": []
+        },
+        "what_the_fork_2026_chihuahua": {
+          "mega": [],
+          "neon": [],
+          "regular": [
+            6
+          ]
+        },
+        "endangered_2026_blue_whale": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "dragon": {
+          "regular": [],
+          "mega": [],
+          "neon": []
+        },
+        "food_pets_2026_dragonfruit_fox": {
+          "regular": [],
+          "neon": [],
+          "mega": []
+        },
+        "basic_egg_2022_dragonfly": {
+          "regular": [
+            6
+          ],
+          "mega": [],
+          "neon": []
+        },
+        "ice_dimension_2025_frostbite_bear": {
+          "regular": [],
+          "mega": [],
+          "neon": []
+        },
+        "summer_2026_sheepdog": {
+          "regular": [],
+          "mega": [],
+          "neon": []
+        },
+        "releaser_refresh_2026_kiwi_kiwi": {
+          "regular": [],
+          "mega": [],
+          "neon": []
+        },
+        "endangered_2026_sea_turtle": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "admin_abuse_2025_sushi_penguin": {
+          "regular": [],
+          "mega": [],
+          "neon": []
+        },
+        "summer_2026_lake_monster": {
+          "regular": [],
+          "mega": [],
+          "neon": []
+        },
+        "admin_abuse_egg_2026_robot_chicken": {
+          "regular": [],
+          "neon": [],
+          "mega": []
+        },
+        "unicorn": {
+          "regular": [],
+          "mega": [],
+          "neon": []
+        },
+        "releaser_refresh_2026_strawberry_tortle": {
+          "mega": [],
+          "neon": [],
+          "regular": []
+        },
+        "fairytale_egg_2026_huntsrobin": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "fairytale_egg_2026_blind_mice": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "fairytale_egg_2026_little_lamb": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "pet_progression_2026_purrowl": {
+          "regular": [
+            6
+          ],
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "cat_cafe_2026_pain_au_chat": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "halloween_2026_tomb_spider": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "halloween_2026_jump_scare": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "halloween_2026_bobageist": {
+          "regular": [
+            6
+          ],
+          "neon": [],
+          "mega": []
+        },
+        "halloween_2026_bubblegeist": {
+          "regular": [
+            6
+          ],
+          "mega": [],
+          "neon": [
+            6
+          ]
+        },
+        "halloween_2026_skelicorn": {
+          "mega": [],
+          "neon": [
+            6
+          ]
+        },
+        "lightning_dimension_2026_kingfisher": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "lightning_dimension_2026_hornet": {
+          "regular": [
+            6
+          ],
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "lightning_dimension_2026_lightmare": {
+          "regular": [],
+          "neon": [],
+          "mega": []
+        },
+        "halloween_2026_stray_cat_dragon": {
+          "mega": [],
+          "neon": [],
+          "regular": [
+            6
+          ]
+        },
+        "halloween_2026_gloomygeist": {
+          "neon": [
+            6
+          ],
+          "mega": []
+        },
+        "lightning_dimension_2026_raiyuu": {
+          "regular": [],
+          "neon": [],
+          "mega": []
+        }
+      }
+    },
+    "AutoPay": {
+      "Enabled": true,
+      "TargetPlayer": [
+        "aerokkherox",
+        "akanbarigg",
+        "akmaljamulki",
+        "aknomlomonn",
+        "alamanoll",
+        "alhamelaw",
+        "ambalabubugog",
+        "amenegakora",
+        "anaksapiimut",
+        "andrekolomo",
+        "angkuhlaku",
+        "arkankampung1",
+        "arkanmanukl",
+        "arwanamamang",
+        "asadakamol",
+        "asalamanakgg",
+        "ayamanalol",
+        "ayponkomis",
+        "barudaksapi",
+        "bokursinga",
+        "bosenmemen",
+        "bossapimeme",
+        "botakkgogok",
+        "cairrgope",
+        "cicihiclik",
+        "cikiwriwkiww",
+        "curtis_g4ll",
+        "darasumaka",
+        "dedimulyoono",
+        "dengomanok",
+        "donyusname",
+        "ehwannjolo",
+        "ejettkolol",
+        "ellkaton",
+        "empruyjahatt",
+        "enirukiyah",
+        "eqdamaigg",
+        "etettpetet",
+        "etotpeott",
+        "evanomomon",
+        "ewaakenbos",
+        "fafakulua",
+        "gagaboboogg",
+        "gagahhsekali12",
+        "gagangpantt",
+        "gamanoggl",
+        "garaokklaok",
+        "garlokol12",
+        "garokyelee",
+        "geradaharlapar",
+        "geroowwlaok",
+        "godnronkopet",
+        "gorgonnmon",
+        "hamajajagg",
+        "hayammkokoll",
+        "hayamucingent",
+        "herosayamm",
+        "hesekelem",
+        "heyossammka",
+        "iriteljonsol",
+        "jajanggajangg",
+        "jalamonakal",
+        "jamalkaagg",
+        "jamalkalamol",
+        "jamalkalamon",
+        "jamdulska",
+        "jastutrcapcuy",
+        "jjejekolok1",
+        "jonathan_ycw",
+        "juriggjaryan",
+        "justinagacr",
+        "kalajolokokk",
+        "kalangkaka",
+        "kalemsakedeng",
+        "kcuingmaok",
+        "kebalcapcuyy",
+        "kelaarisiaa",
+        "keommaonn",
+        "kerjamanaok",
+        "keynrsgg",
+        "kocoqloloq",
+        "korongmochi",
+        "koronkkgaor",
+        "kudabinalu",
+        "kunaonarisiaag",
+        "kusuumunu",
+        "lalakolokgg",
+        "lalakomoll1",
+        "lalamakom",
+        "lalamanakil1",
+        "lalamanokgg",
+        "lalamaokq",
+        "lalamonakol",
+        "lalaomkolll",
+        "lalaoplakol",
+        "lamalakol",
+        "lamanalokk",
+        "lamanokess",
+        "lamanokew",
+        "lamnkaig",
+        "lamonkalom",
+        "lapollkolok",
+        "lelekoloke",
+        "locokenhela",
+        "lofiponoyokk",
+        "londriilopi1",
+        "mamahakaulaar",
+        "mamanakalo",
+        "mamangghaok",
+        "mamangolak",
+        "mamanngaorr",
+        "mamannjopoll",
+        "manggolako",
+        "manokomek2",
+        "mantappkol",
+        "manukcingkrengg",
+        "maommjalom",
+        "maongrecog",
+        "masalaluii",
+        "meledakdeiwae",
+        "miranda_5a8j99",
+        "nanamarett",
+        "nepdelon",
+        "octrolalol",
+        "pagaweanndeiwae",
+        "papalologgg",
+        "pasukanhayamm",
+        "pasukankerdilo",
+        "persibmanon",
+        "petaniilaparr",
+        "petanilapur",
+        "pinhoyd",
+        "pioplpolop",
+        "popolalamanagg",
+        "pretoyai",
+        "prinsipploko",
+        "protullgg",
+        "raratiaroo",
+        "samajajalokgg",
+        "sayangronlokk",
+        "septitoha",
+        "septiwiki",
+        "sikriktag",
+        "silpararagg",
+        "silsilanman",
+        "tanggalnana",
+        "tigerkucingmo",
+        "tujukalaot",
+        "ubarhayammkato",
+        "utunnyantoo",
+        "wanmokalo",
+        "wawannackil",
+        "wawawnbaso",
+        "wikprat20",
+        "wikprat21",
+        "wikprat30",
+        "wikprat31",
+        "wikprat32",
+        "wikprat33",
+        "wikprat34",
+        "wikprat35",
+        "wikpratkompe10",
+        "wikpratkompe11",
+        "wikpratxmui",
+        "yosumsimkarinaa",
+        "yumekmistrogoo",
+        "zanorkakal"
+      ],
+      "Methods": [
+        "register"
+      ]
+    },
+    "AutoBuy": {
+      "Enabled": true,
+      "SelectedItems": [
+        "star_rewards_2026_gemstone_egg",
+        "royal_egg"
+      ],
+      "BuyAmounts": [
+        999,
+        999
+      ]
+    },
+    "AutoOpen": {
+      "Enabled": true,
+      "Items": [
+        "admin_abuse_box",
+        "2d_tuesdays_2025_box",
+        "rgb_reward_box",
+        "halloween_2026_poltergeist_box"
+      ]
+    },
+    "Webhook": {
+      "Enabled": true,
+      "URL": "https://discord.com/api/webhooks/1354993790619877376/KGCPrbzVGwd6H9p07gxUkdI08lf_ZNfwepfaF7AFFcgXgNTQNItbxHVvMiuM4xXrP4vT",
+      "PetUnlock": {
+        "Enabled": false,
+        "URL": "https://discord.com/api/webhooks/",
+        "FilterRarities": [
+          "legendary",
+          "ultra_rare"
+        ]
+      }
+    },
+    "AccountManager": {
+      "Enabled": false,
+      "Tool": "",
+      "FarmSync": {
+        "Action": "completed",
+        "FromFolderId": "",
+        "ToFolderId": "",
+        "ChangeWithoutReplacement": false,
+        "ConfigId": null,
+        "ApiKey": ""
+      },
+      "FarmerV5": {
+        "ApiKey": "",
+        "Action": "swap",
+        "Option": 1
+      },
+      "Triggers": {
+        "AfterTradeComplete": false,
+        "MinBucks": 0,
+        "MinPotions": 0
+      },
+      "Yummy": {
+        "Action": "completed",
+        "Reason": "Done"
+      }
+    }
+  }
+}
